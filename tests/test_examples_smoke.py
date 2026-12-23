@@ -278,41 +278,6 @@ def project_switch_response() -> dict:
     return payload
 
 
-def pricing_catalog_response() -> dict:
-    return {
-        "source": "cache",
-        "refreshed_at": TS,
-        "plans": [
-            {
-                "plan": "starter",
-                "name": "Starter",
-                "subtitle": "For small teams",
-                "highlight": False,
-                "feature_bullets": ["1000 API calls"],
-                "monthly_overage": None,
-                "quota_calls_monthly": 1000,
-                "pinterest_accounts_limit": 2,
-                "uploaded_media_assets": True,
-                "bulk_imports": True,
-                "activity_log_retention_days": 30,
-                "overage_billing_threshold_pins": 100,
-                "monthly_price": {
-                    "billing_cycle": "monthly",
-                    "unit_amount": 1900,
-                    "currency": "usd",
-                    "amount_display": "$19",
-                },
-                "annual_price": {
-                    "billing_cycle": "annual",
-                    "unit_amount": 19000,
-                    "currency": "usd",
-                    "amount_display": "$190",
-                },
-            }
-        ],
-    }
-
-
 def billing_status_response() -> dict:
     return {
         "plan": "starter",
@@ -634,14 +599,8 @@ def build_transport() -> httpx.MockTransport:
         if method == "POST" and path == "/v1/projects/sandbox/reset":
             return httpx.Response(200, json=projects_context_response())
 
-        if method == "GET" and path == "/v1/billing/pricing":
-            return httpx.Response(200, json=pricing_catalog_response())
         if method == "GET" and path == "/v1/billing/status":
             return httpx.Response(200, json=billing_status_response())
-        if method == "POST" and path == "/v1/billing/checkout":
-            return httpx.Response(200, json={"url": "https://billing.example.com/checkout"})
-        if method == "POST" and path == "/v1/billing/portal":
-            return httpx.Response(200, json={"url": "https://billing.example.com/portal"})
 
         if method == "GET" and path == "/v1/rate-meter":
             return httpx.Response(200, json=rate_meter_response())
@@ -881,24 +840,10 @@ def test_billing_and_rate_meter(monkeypatch, capsys):
     patch_sync_client(monkeypatch, module, transport=build_transport())
     monkeypatch.setenv("PINBRIDGE_EMAIL", "dev@pinbridge.io")
     monkeypatch.setenv("PINBRIDGE_PASSWORD", "super-secret-123")
-    monkeypatch.setenv("PINBRIDGE_CREATE_PORTAL", "1")
     assert module.main() == 0
     output = capsys.readouterr().out
     assert "Current plan: starter" in output
-    assert "Customer portal URL:" in output
-
-
-def test_billing_checkout_flow(monkeypatch, capsys):
-    module = import_example("billing_checkout_flow")
-    patch_sync_client(monkeypatch, module, transport=build_transport())
-    monkeypatch.setenv("PINBRIDGE_EMAIL", "dev@pinbridge.io")
-    monkeypatch.setenv("PINBRIDGE_PASSWORD", "super-secret-123")
-    monkeypatch.setenv("PINBRIDGE_CHECKOUT_PLAN", "growth")
-    monkeypatch.setenv("PINBRIDGE_CHECKOUT_CYCLE", "annual")
-    assert module.main() == 0
-    output = capsys.readouterr().out
-    assert "Requested checkout: plan=growth cycle=annual" in output
-    assert "Checkout URL:" in output
+    assert "Calls used this month: 10/1000" in output
 
 
 def test_async_publish_workflow(monkeypatch, capsys):
