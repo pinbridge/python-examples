@@ -82,9 +82,9 @@ Basic examples:
 - `examples/webhook_receiver.py`:
   Run a small local HTTP receiver that validates PinBridge webhook deliveries.
 - `examples/billing_and_rate_meter.py`:
-  Inspect pricing, billing status, and rate-meter capacity.
-- `examples/billing_checkout_flow.py`:
-  Generate a checkout URL for a requested plan and billing cycle.
+  Read the workspace's plan, quota and usage, and the rate-meter capacity. Billing is read-only
+  in the API and the SDK: plans, payment details and invoices are managed on the Billing page of
+  the [PinBridge web app](https://app.pinbridge.io).
 - `examples/api_keys_lifecycle.py`:
   Create an API key, update its metadata, and revoke it.
 - `examples/projects_sandbox.py`:
@@ -236,12 +236,6 @@ Tests:
   Host bind address for `webhook_receiver.py`. Defaults to `127.0.0.1`.
 - `PINBRIDGE_WEBHOOK_PORT`:
   Port for `webhook_receiver.py`. Defaults to `8787`.
-- `PINBRIDGE_CREATE_PORTAL=1`:
-  Generate a billing portal URL in `billing_and_rate_meter.py`.
-- `PINBRIDGE_CHECKOUT_PLAN`:
-  Target plan (`free|starter|growth|pro|enterprise`) for `billing_checkout_flow.py`.
-- `PINBRIDGE_CHECKOUT_CYCLE`:
-  Billing cycle (`monthly|annual`) for `billing_checkout_flow.py`.
 - `SHOPIFY_PRODUCT_ID`
 - `SHOPIFY_PRODUCT_TITLE`
 - `SHOPIFY_PRODUCT_DESCRIPTION`
